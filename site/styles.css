@@ -613,6 +613,8 @@ video.about-media{aspect-ratio:9/16;width:100%;max-width:360px;height:auto;objec
 .wl-who{display:flex;flex-direction:column;min-width:0}
 .wl-who b,.wl-who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wl-who small,.wl-phase small{color:var(--muted);font-size:12.5px}
+.wl-who small.wl-reach a{color:var(--accent);text-decoration:none}
+.wl-who small.wl-reach a:hover{text-decoration:underline}
 .wl-phase{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .wl-next{font-size:14px;color:var(--muted)}
 .wl-next b{color:var(--accent);font-weight:600}
