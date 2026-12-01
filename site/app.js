@@ -1210,7 +1210,7 @@ function adminWaitlist() {
     return `<article class="wl-row${open ? " open" : ""}${p.urgent ? " urgent" : ""}">
       <div class="wl-head" data-a="wlOpen" data-id="${w.id}" role="button" tabindex="0" aria-expanded="${open}">
         <span class="wl-nr mono">${nr}</span>
-        <span class="wl-who"><b>${esc(wlName(w))}</b>${w.full_name ? `<small>${esc(w.email)}</small>` : ""}</span>
+        <span class="wl-who"><b>${esc(wlName(w))}</b>${w.full_name ? `<small>${esc(w.email)}</small>` : ""}${w.reach ? `<small class="wl-reach">${reachLink(w.reach)}</small>` : ""}</span>
         <span class="wl-phase"><span class="${p.cls}">${esc(p.label)}</span>${p.since && p.key !== "termin" ? `<small>${sinceText(p.since)}</small>` : ""}</span>
         <span class="wl-next">${p.next ? `${p.urgent ? `<b>${esc(p.next)}</b>` : esc(p.next)}` : ""}${w.early_bird ? ` <span class="eb-tag">Early-Bird</span>` : ""}</span>
         <span class="wl-chev" aria-hidden="true">›</span>
@@ -1889,6 +1889,7 @@ const F = {
 const VIEWAS_OK = new Set(["viewMod", "openLesson", "download", "dl", "slotGo", "copyText", "viewAsExit", "reloadPage"]);
 const viewAsBlocked = () => { toast("Das ist nur die Schüleransicht. Hier wird nichts gespeichert.", true); };
 document.addEventListener("click", e => {
+  if (e.target.closest('a[target="_blank"]')) return;
   const el = e.target.closest("[data-a]");
   if (!el || el.disabled) return;
   if (S.viewAs && S.view !== "admin" && !VIEWAS_OK.has(el.dataset.a)) { e.preventDefault(); return viewAsBlocked(); }
