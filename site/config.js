@@ -40,7 +40,7 @@ window.CONFIG = {
   // Persönliches Angebot nach dem Gespräch (#angebot-<token>): Vorgaben fürs Formular im Admin
   // Preis pro zusätzlicher 1:1-Session (brutto), angezeigt unter 1:1s bei „Mehr 1:1s“. 0 = ohne Preisangabe
   extraSessionPrice: 100,
-  offerDefaults: { full: 800, was: 960, label: "Empfehlung · Early-Bird", single: 130, days: 6 },
+  offerDefaults: { full: 800, was: 960, label: "Empfehlung · Early-Bird", single: 100, days: 6 },
   offerMonths: 4,
   // Zahlungsweise, steht auf jedem Angebot unter dem kompletten Coaching
   offerPaymentNote: "Die erste Rate ist deine Anzahlung und sichert dir deinen Platz. Die weiteren Raten zahlst du erst ab Kursstart Ende Januar.",
