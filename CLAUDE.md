@@ -62,7 +62,7 @@ Das Repository ist **öffentlich**. Hier nie Namen, Mailadressen, Telefonnummern
 - **Nichts verschicken ohne sein ausdrückliches OK im Chat.** Mails an Interessenten, Schüler oder Kontakte immer erst als Text zeigen, dann auf „OK“ warten. Gilt auch, wenn ein geplanter Auftrag (Scheduled Task) etwas anderes nahelegt.
 - Mails ohne Emojis und ohne Linktexte wie „Dein Angebot ansehen“: nur der nackte Link. Ton: locker, Du-Form, „Liebe Grüße / Sascha“. Vorname im Betreff, wenn bekannt.
 - Termine immer mit dem Kalender-Link `/termin?...` bestätigen, keine Anhänge (kommen über Gmail nicht an).
-- **Jeder bestätigte Termin kommt in Saschas Kalender „PLAYBACK“:** direkt nach dem Senden der Bestätigung `python3 claude-werkzeuge/kalender_eintragen.py <YYYYMMDDTHHMM> <Vorname>`, dazu `claude_contact_log`, `claude_contact_update` (Status `termin` mit `call_at` in UTC) und die Nummer per `claude_set_reach`. Nichts davon weglassen, Sascha hat das am 2.12.2026 ausdrücklich gewünscht.
+- **Jeder bestätigte Termin kommt in Saschas Kalender „PLAYBACK“:** direkt nach dem Senden der Bestätigung `python3 claude-werkzeuge/kalender_eintragen.py <YYYYMMDDTHHMM> <Vorname> --tel "<Nummer>" --notiz "<Kurzinfo zum Setup und Ziel>"` (Nummer und Notiz gehören in den Kalendereintrag, mit Erinnerung 15 Minuten vorher, aber nie ins Repository), dazu `claude_contact_log`, `claude_contact_update` (Status `termin` mit `call_at` in UTC) und die Nummer per `claude_set_reach`. Nichts davon weglassen, Sascha hat das am 2.12.2026 ausdrücklich gewünscht.
 - Nach jeder verschickten Mail: `rpc/claude_contact_log` (mail_raus) und den Status per `rpc/claude_contact_update` setzen; Antworten ebenfalls loggen.
 - Push aufs Handy über den ntfy-Kanal (Adresse steht im Vault als `ntfy_topic`, nicht hier): nur Anzahl und Uhrzeit, nie Namen oder Adressen.
 - Schlüssel nur über das sichere Formular bzw. die Umgebungs-Einstellungen (Network Secrets), nie im Chat. Bunny und sevDesk brauchen Header ohne „Bearer“ (`AccessKey` bzw. `Authorization` mit nacktem Token), das geht nur in den Umgebungs-Einstellungen.
@@ -77,7 +77,7 @@ Das Repository ist **öffentlich**. Hier nie Namen, Mailadressen, Telefonnummern
 
 **Werkzeuge im Ordner `claude-werkzeuge/`:**
 - `kalender_belegt.py`: siehe oben.
-- `kalender_eintragen.py`: trägt einen bestätigten Termin in den Kalender PLAYBACK ein (siehe Regel oben, Kalender wird über den Namen gefunden, doppelt eintragen ist ungefährlich).
+- `kalender_eintragen.py`: trägt einen bestätigten Termin mit Nummer und Notiz in den Kalender PLAYBACK ein (siehe Regel oben, Kalender wird über den Namen gefunden, `--ersetzen` überschreibt einen vorhandenen Eintrag).
 - `test/pgsetup.sh`: lokaler Postgres mit allen Migrationen (nachgebaute auth/storage/net/vault), danach `psql -h /tmp -p 54329 -U postgres -d t`.
 - `test/harness.js`: Oberfläche gegen eine simulierte Supabase-API (Port 8765, Testdaten mit Coach, Schülern, Warteliste). Beispiel: `const H=require('./claude-werkzeuge/test/harness.js'); const p=await H.page(browser,H.COACH,'info@saschpak.de',{width:390,height:844}); await p.goto('http://localhost:8765/#admin')`, Umgebungsvariable `DARK=1` für den Dunkelmodus.
 
