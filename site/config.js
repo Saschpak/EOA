@@ -16,6 +16,12 @@ window.CONFIG = {
   waitlistShowCountFrom: 5,   // Anzahl Wartender erst ab dieser Zahl anzeigen
   waitlistShowPlaceFrom: 0,   // 0 = genaue Nummer nie zeigen, stattdessen „zu den ersten 10/20 …“. In Mails: public.waitlist_show_place()
   launchText: "Die erste Runde startet im Januar.",
+  // Runde 2 (Startseite): Label oben im Hero, kurze Zeile unter der Überschrift, Text wenn Runde 1 voll ist
+  round2Label: "Runde 2 · Anmeldung ab März",
+  round2Short: "Runde 2 startet im April",
+  round2Text: "Die Anmeldung für Runde 2 startet im März, der Kurs beginnt im April. Wer auf der Warteliste steht, erfährt es als Erstes.",
+  packEyebrow: "Runde 2 · Start im April",   // Zeile über dem Preis-Abschnitt
+  siteUrl: "https://saschpak.de/",           // Hauptseite, für die Navigation oben
   // Early-Bird-Preis für die ersten Anmeldungen (Anzahl steht in der Datenbank).
   // Wird angezeigt, solange Early-Bird-Plätze frei sind. Leer lassen = kein Early-Bird-Preis.
   earlyBirdPriceHeadline: "200\u00a0€",
