@@ -94,7 +94,7 @@ window.CONFIG = {
   ],
 
   // Über dich. Der Abschnitt erscheint, sobald videoUrl, photoUrl oder aboutPoints gefüllt sind.
-  aboutTitle: "Hi, ich bin Sascha.",
+  aboutTitle: "Hi, ich bin\u00a0Sascha.",
   videoUrl: "media/intro.mp4",
   photoUrl: "media/intro-poster.jpg", // Vorschaubild fürs Video
   aboutPoints: [

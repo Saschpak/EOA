@@ -856,3 +856,8 @@ body.is-landing .landing *{font-stretch:100%!important}
 .landing .hero2 .hero-side{padding-top:48px}
 @media (max-width:760px){.landing .hero2 .hero-side{padding-top:0}}
 @media (max-width:900px){.l-links{display:none}}
+/* Saubere Umbrüche: keine einzelnen Wörter am Zeilenende, Überschriften ausgewogen */
+body.is-landing .landing{text-wrap:pretty}
+.landing h1,.landing h2,.landing h3,.landing .hero,.landing h2.big,.landing summary,.landing .offer-h,.landing .modules b,.landing .incl li,.landing .lsteps b{text-wrap:balance}
+.landing .pack > div:first-child h2.big{font-size:clamp(28px,3.4vw,46px)}
+@media (max-width:900px){.landing .modules{grid-template-columns:minmax(0,1fr)}}
