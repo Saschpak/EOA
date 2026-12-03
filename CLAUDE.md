@@ -54,6 +54,7 @@ Kursinhalte selbst (Module, Lektionen, Drip-Regeln) pflegt der Coach im Admin-Be
 - Design: ruhig und aufgeräumt, keine generischen KI-Muster (keine Karten in Karten, keine Akzent-Seitenstriche). Nicht wie eine Apple-Verkaufsseite.
   - **Startseite und Angebotsseiten** (alles mit `body.is-landing`) seit 3.12.2026 im Stil von saschpak.de: Inter (`site/fonts/inter-*`), immer dunkel (`#100f10`), weiße Schrift, Blau `#1f63ff`/`#2f74ff` als Akzent, große Versal-Überschriften mit grauem zweiten Teil (`<em>`), Pillen-Knöpfe, kleine Versal-Labels, Kopfleiste mit Links zu saschpak.de. Der Block steht am Ende von `styles.css`.
   - **Kursbereich und Admin** bleiben bei Archivo, hell/dunkel nach System, Signal-Orange als Akzent.
+  - **Saubere Umbrüche (Wunsch des Coachs, Apple-artig ordentlich):** nie ein einzelnes Wort allein in der letzten Zeile, nichts überlappt oder ragt über den Rand, Umlaute in Versal-Überschriften brauchen Zeilenhöhe ≥ 1.06. Umgesetzt mit `text-wrap: balance/pretty` und `tieLastWords()` in app.js (bindet die letzten zwei Wörter, wenn kurz). Vor jedem Merge, der die Startseite oder Angebote betrifft: `node claude-werkzeuge/test/umbrueche.js` muss `Summe: 0` melden (prüft 1440 bis 360 px auf Waisen und Überstand). Überschriften lieber kürzer formulieren als klein machen.
 - Verknappung nur echt: keine erfundenen Zahlen, keine Fake-Countdowns.
 - Sprache der Oberfläche: Deutsch, Du-Form.
 
@@ -82,6 +83,7 @@ Das Repository ist **öffentlich**. Hier nie Namen, Mailadressen, Telefonnummern
 - `kalender_belegt.py`: siehe oben.
 - `kalender_eintragen.py`: trägt einen bestätigten Termin mit Nummer und Notiz in den Kalender PLAYBACK ein (siehe Regel oben, Kalender wird über den Namen gefunden, `--ersetzen` überschreibt einen vorhandenen Eintrag).
 - `test/pgsetup.sh`: lokaler Postgres mit allen Migrationen (nachgebaute auth/storage/net/vault), danach `psql -h /tmp -p 54329 -U postgres -d t`.
+- `test/umbrueche.js`: prüft Startseite und Angebot auf einzelne Wörter in der letzten Zeile und auf Text, der über seinen Kasten ragt (siehe Design-Regel).
 - `test/harness.js`: Oberfläche gegen eine simulierte Supabase-API (Port 8765, Testdaten mit Coach, Schülern, Warteliste). Beispiel: `const H=require('./claude-werkzeuge/test/harness.js'); const p=await H.page(browser,H.COACH,'info@saschpak.de',{width:390,height:844}); await p.goto('http://localhost:8765/#admin')`, Umgebungsvariable `DARK=1` für den Dunkelmodus.
 
 ## Offene Punkte (Stand November 2026)

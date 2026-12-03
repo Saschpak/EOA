@@ -340,7 +340,7 @@ function ebText() {
 function priceBlock() {
   if (!pubPrice()) {
     const st = (S.wl && S.wl.stats) || {};
-    return `<h2 class="big" style="margin-top:12px">Was kostet das?</h2><p class="price-sub" style="font-size:var(--t-m)">${esc(CONFIG.priceHiddenText || "")}</p>
+    return `<h2 class="big" style="margin-top:12px">Was kostet&nbsp;das?</h2><p class="price-sub" style="font-size:var(--t-m)">${esc(CONFIG.priceHiddenText || "")}</p>
       ${ebActive() ? `<p class="eb-line"><span class="eb-tag">Early-Bird</span><span>Für die ersten Buchungen gibt es einen Early-Bird-Rabatt.</span></p>` : ""}`;
   }
   const st = (S.wl && S.wl.stats) || {};
@@ -566,7 +566,7 @@ function renderLanding() {
     ${landingBar(signed)}
     ${heroHtml}
     <section class="l-sec alt" id="kurs"><div class="l-inner"><div class="pack">
-      <div><h2 class="big">Das bekommst du.</h2></div>
+      <div><h2 class="big">Das bekommst&nbsp;du.</h2></div>
       <div>${pk.length ? `<ul class="incl">${pk.map(i => Array.isArray(i) ? `<li>${esc(i[0])}<span>${esc(i[1])}</span></li>` : `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${CONFIG.needText ? `<p class="need-note">${esc(CONFIG.needText).replace(/^([^:]+:)/, "<b>$1</b>")}</p>` : ""}
         ${mods.length ? `<details class="mods-toggle"><summary>Alle ${mods.length} Kursmodule ansehen</summary>${CONFIG.courseIntro ? `<p class="muted" style="margin-top:12px">${esc(CONFIG.courseIntro)}</p>` : ""}<ol class="modules">${mods.map((m, i) => `<li><span class="mnum">${String(i + 1).padStart(2, "0")}</span><div><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div></li>`).join("")}</ol>${CONFIG.courseFinale ? `<p class="finale">${esc(CONFIG.courseFinale)}</p>` : ""}</details>` : ""}
       </div>
@@ -640,12 +640,36 @@ function renderChrome() {
   if (nav) nav.classList.toggle("scrolled", nav.scrollLeft > 4);
 }
 
+// Keine einzelnen Wörter in der letzten Zeile: auf Startseite und Angebot das letzte Leerzeichen
+// eines Textes durch ein festes ersetzen, wenn die letzten zwei Wörter zusammen kurz sind.
+function tieLastWords(root) {
+  if (!root) return;
+  root.querySelectorAll("p, li, li > span, li > b, summary, h1, h2, h3, figcaption, blockquote, .eb-line span, .modules span, .lsteps span").forEach(el => {
+    const nodes = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) if (!n.parentElement.closest("a, button, code, input, label")) nodes.push(n);
+    const text = nodes.map(x => x.textContent).join(""), trimmed = text.replace(/\s+$/, "");
+    // nur bei mindestens drei Wörtern und wenn das Ende noch nicht gebunden ist
+    if (trimmed.split(/[\s\u00a0]+/).length < 3 || /\u00a0\S+$/.test(trimmed)) return;
+    const sp = trimmed.lastIndexOf(" ");
+    if (sp < 1) return;
+    const lastWord = trimmed.slice(sp + 1), prevWord = trimmed.slice(0, sp).split(/\s/).pop();
+    if ((lastWord + prevWord).length > 26) return;
+    // das Leerzeichen an Position sp im richtigen Textknoten ersetzen
+    let pos = 0;
+    for (const x of nodes) {
+      const len = x.textContent.length;
+      if (sp < pos + len) { const i = sp - pos; x.textContent = x.textContent.slice(0, i) + "\u00a0" + x.textContent.slice(i + 1); break; }
+      pos += len;
+    }
+  });
+}
 function render() {
   renderFoot();
   document.body.classList.remove("is-landing");
-  if (S.ui.offer) return renderOffer();
+  if (S.ui.offer) { renderOffer(); return tieLastWords($("#app")); }
   if (S.ui.recovery) return renderAuth();
-  if (!S.session) return S.ui.unsub ? renderUnsub() : S.showAuth ? renderAuth() : renderLanding();
+  if (!S.session) { if (S.ui.unsub) return renderUnsub(); if (S.showAuth) return renderAuth(); renderLanding(); return tieLastWords($("#app")); }
   if (!S.me) {
     $("#bar").hidden = true;
     $("#app").innerHTML = `<div class="login-screen"><div class="login card"><h2>Kein Zugang</h2><p class="muted">Zu diesem Konto wurde kein Profil gefunden. Lade die Seite einmal neu. Bleibt die Meldung, wende dich bitte an deinen Coach.</p><div class="actions"><button class="btn primary" type="button" data-a="reloadPage">Neu laden</button><button class="btn" type="button" data-a="logout">Abmelden</button></div></div></div>`;
