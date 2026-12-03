@@ -312,9 +312,9 @@ function spotsInfo() {
 function spotsMeter() {
   const { n, taken, free } = spotsInfo();
   return `<div class="spots-box">
-    <p class="spots-big">${free > 0 ? `Noch <b>${free}</b> von ${n} Plätzen frei` : `Alle ${n} Plätze vergeben`}</p>
+    <p class="spots-big">${free > 0 ? `Noch <b>${free}</b> von ${n} Plätzen frei` : CONFIG.round2Text ? "Runde 1 ist ausgebucht" : `Alle ${n} Plätze vergeben`}</p>
     <div class="spots" role="img" aria-label="${taken} von ${n} Teilnehmerplätzen vergeben" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < taken ? "taken" : ""}"></i>`).join("")}</div>
-    <p class="spots-cap">${free > 0 ? `${taken ? `${taken} ${taken === 1 ? "Platz ist" : "Plätze sind"} schon vergeben. ` : ""}${esc(CONFIG.launchText || "")}` : `Alle ${n} Teilnehmerplätze sind vergeben. Trag dich trotzdem ein, du rückst nach, wenn jemand abspringt.`}</p></div>`;
+    <p class="spots-cap">${free > 0 ? `${taken ? `${taken} ${taken === 1 ? "Platz ist" : "Plätze sind"} schon vergeben. ` : ""}${esc(CONFIG.launchText || "")}` : (CONFIG.round2Text ? `Alle ${n} Plätze in Runde 1 sind vergeben. ${esc(CONFIG.round2Text)}` : `Alle ${n} Teilnehmerplätze sind vergeben. Trag dich trotzdem ein, du rückst nach, wenn jemand abspringt.`)}</p></div>`;
 }
 
 function roundText() {
@@ -470,6 +470,20 @@ function reachBox(me) {
     </form>`;
 }
 
+// Zeile unter der Überschrift: freie Plätze in Runde 1 oder Hinweis auf Runde 2
+function spotsLine(sp) {
+  if (sp.free > 0) return `<b>Noch ${sp.free} von ${sp.n}</b> Plätzen in Runde 1 frei${CONFIG.round2Short ? ` · ${esc(CONFIG.round2Short)}` : sp.taken ? ` · ${sp.taken} schon vergeben` : ""}`;
+  return CONFIG.round2Text ? `<b>Runde 1 ist ausgebucht.</b> ${esc(CONFIG.round2Text)}` : "Erste Runde ausgebucht, Warteliste offen";
+}
+// Kopfleiste wie auf saschpak.de
+function landingBar(signed) {
+  const site = CONFIG.siteUrl || "https://saschpak.de/";
+  return `<header class="l-bar"><div class="l-bar-in">
+      <a class="l-brand" href="${esc(site)}">Saschpak</a>
+      <nav class="l-links" aria-label="Saschpak"><a href="${esc(site)}#start">Start</a><a href="${esc(site)}#saschpakmadeit">Produktion</a><a href="${esc(site)}#schlagzeug">Schlagzeug</a><a aria-current="page">Coaching</a><a href="${esc(site)}#kontakt">Kontakt</a></nav>
+      <div class="l-bar-act"><button class="lnk" type="button" data-a="goAuth" data-v="login">Anmelden</button>${signed ? "" : `<a class="btn-ink l-pill" href="#warteliste" data-a="toWaitlist">Warteliste</a>`}</div>
+    </div></header>`;
+}
 function renderLanding() {
   $("#bar").hidden = true;
   const giftFile = CONFIG.giftFile || (S.preview ? "#" : "");
@@ -531,17 +545,17 @@ function renderLanding() {
         <span class="eyebrow">Und wenn du mehr willst · Start ${launch}</span>
         <h2 class="big">Die Playback Masterclass: Playback, das auf der Bühne <em>einfach läuft.</em></h2>
         <p class="lead" style="margin-top:14px">Für Bands und Artists, die live mit Ableton spielen. In 4 Monaten bauen wir zusammen dein komplettes Set, mit meinen Templates und Workflows.</p>
-        <p class="hero-spots"><span class="dot" aria-hidden="true"></span><span>${sp.free > 0 ? `<b>Noch ${sp.free} von ${sp.n}</b> Plätzen frei${sp.taken ? ` · ${sp.taken} schon vergeben` : ""}` : "Erste Runde ausgebucht, Warteliste offen"}</span></p>
+        <p class="hero-spots"><span class="dot" aria-hidden="true"></span><span>${spotsLine(sp)}</span></p>
         <div class="cta"><a class="btn-line" href="#kurs" data-a="toKurs">Was ist drin?</a></div>
       </div>
       ${video ? `<div class="hero-side">${video}</div>` : ""}
     </div></div></section>` : `<section class="l-sec hero-sec" id="hero"><div class="l-inner"><div class="hero2${video ? "" : " no-video"}">
       <div class="hero-main">
-        <span class="eyebrow">${esc(CONFIG.heroEyebrow || "von Saschpak")}</span>
-        <h1 class="hero">Playback, das auf der Bühne <em>einfach läuft.</em></h1>
+        <div class="l-status"><span class="eyebrow"><i class="l-dot" aria-hidden="true"></i>${esc(CONFIG.heroEyebrow || "von Saschpak")}</span>${CONFIG.round2Label ? `<span class="eyebrow">${esc(CONFIG.round2Label)}</span>` : ""}</div>
+        <h1 class="hero">Playback, das live <em>einfach läuft.</em></h1>
         ${video ? `<button class="intro-strip" type="button" data-a="playIntro">${CONFIG.photoUrl ? `<img src="${esc(CONFIG.photoUrl)}" alt="" width="54" height="96">` : ""}<span><b>${esc((CONFIG.aboutTitle || "Hi, ich bin Sascha.").replace(/\.$/, "."))}</b><span>${esc(CONFIG.introStripText || "")}</span></span><span class="play-ic" aria-hidden="true"></span></button>` : ""}
         <p class="lead">${CONFIG.heroLeadStrong ? `<b class="lead-strong">${esc(CONFIG.heroLeadStrong)}</b> ` : ""}${esc(CONFIG.heroLead || "")}</p>
-        <p class="hero-spots"><span class="dot" aria-hidden="true"></span><span>${sp.free > 0 ? `<b>Noch ${sp.free} von ${sp.n}</b> Plätzen frei${sp.taken ? ` · ${sp.taken} schon vergeben` : ""}` : "Erste Runde ausgebucht, Warteliste offen"}</span></p>
+        <p class="hero-spots"><span class="dot" aria-hidden="true"></span><span>${spotsLine(sp)}</span></p>
         <div class="wl-box" id="warteliste">${box}</div>
       </div>
       ${video ? `<div class="hero-side">${video}</div>` : ""}
@@ -549,7 +563,7 @@ function renderLanding() {
   $("#app").innerHTML = `<div class="landing">
     ${S.preview ? `<div class="preview-banner">Vorschau: Platzhalter in eckigen Klammern siehst nur du unter diesem Link.</div>` : ""}
     ${signed ? "" : `<div class="sticky-cta" id="stickyCta" aria-hidden="true"><div class="sticky-inner"><span>${gh ? "Gratis: " + esc(CONFIG.giftTitle.replace(/^Meine /, "meine ").replace(/ als PDF$/, "")) : sp.free > 0 ? `Noch <b>${sp.free}</b> ${sp.free === 1 ? "Platz" : "Plätze"} frei` : "Warteliste offen"}</span><a class="btn-ink" href="#warteliste" data-a="toWaitlist" tabindex="-1">${gh ? "PDF holen" : "Kostenlos eintragen"}</a></div></div>`}
-    <div class="l-nav"><span class="logo">Playback Masterclass</span><button class="lnk" type="button" data-a="goAuth" data-v="login">Anmelden</button></div>
+    ${landingBar(signed)}
     ${heroHtml}
     <section class="l-sec alt" id="kurs"><div class="l-inner"><div class="pack">
       <div><h2 class="big">Das bekommst du.</h2></div>
@@ -558,7 +572,7 @@ function renderLanding() {
       </div>
     </div></div></section>
     ${CONFIG.priceHeadline ? `<section class="l-sec" id="paket"><div class="l-inner"><div class="pack" data-step="preis">
-      <div><span class="eyebrow">Erste Runde · ${sp.n} Teilnehmerplätze</span>${priceBlock()}</div>
+      <div><span class="eyebrow">${esc(CONFIG.packEyebrow || `Erste Runde · ${sp.n} Teilnehmerplätze`)}</span>${priceBlock()}</div>
       <div>${spotsMeter()}<h3 class="lsteps-h" style="margin-top:28px">So läuft es ab</h3><ol class="lsteps">
         <li><b>Eintragen</b><span>Kostenlos und unverbindlich${giftFile ? ", mit Gratis-PDF" : ""}.</span></li>
         <li><b>Kennenlerngespräch</b><span>${CONFIG.introCallMinutes || 20} Minuten über dein Setup und deine Shows. Ich melde mich in der Reihenfolge der Warteliste.</span></li>
