@@ -424,16 +424,17 @@ function renderOffer() {
       <p class="offer-note">${d.status === "coaching" ? `Ich melde mich in den nächsten Tagen persönlich bei dir, schicke dir die Rechnung${d.pay_mode === "raten" ? " für die Anzahlung" : d.pay_mode === "einmal" ? " über den Gesamtbetrag" : ""} und deinen Zugang zur Plattform.` : "Ich melde mich in den nächsten Tagen persönlich bei dir, und wir machen einen Termin für deine Einzelstunde aus."}</p>${contact}`);
     return;
   }
-  const months = CONFIG.offerMonths || 4;
-  const monthly = d.full_price && d.full_price % months === 0 ? `insgesamt · ${months} × ${euro(d.full_price / months)} im Monat` : "insgesamt";
+  const months = d.months || CONFIG.offerMonths || 4, onceP = d.once_price > 0 ? d.once_price : d.full_price;
+  const monthly = (d.full_price && d.full_price % months === 0 ? `insgesamt · ${months} × ${euro(d.full_price / months)} im Monat` : "insgesamt")
+    + (d.full_price && onceP < d.full_price ? `<br>oder einmalig ${euro(onceP)}` : "");
   const pk = CONFIG.packageItems || [];
   const pick = o.confirm;
   const choose = (v, label, cls) => d.expired ? "" : pick === v
     ? `<div class="offer-confirm"><p>${v === "coaching" ? "Super! Wie möchtest du zahlen?" : "Soll ich mich wegen einer Einzelstunde bei dir melden?"}</p>
-        ${v === "coaching" ? (() => { const m = CONFIG.offerMonths || 4, r = Math.round(d.full_price / m);
+        ${v === "coaching" ? (() => { const m = months, r = Math.round(d.full_price / m);
           return `<div class="offer-paychoice" role="radiogroup" aria-label="Zahlungsweise">
             <label class="offer-radio"><input type="radio" name="offerPay" value="raten" checked><span><b>In ${m} Raten à ${euro(r)}</b><small>Die erste Rate ist deine Anzahlung, die weiteren zahlst du ab Kursstart.</small></span></label>
-            <label class="offer-radio"><input type="radio" name="offerPay" value="einmal"><span><b>Einmalig ${euro(d.full_price)}</b><small>Du zahlst den Gesamtbetrag auf einmal.</small></span></label>
+            <label class="offer-radio"><input type="radio" name="offerPay" value="einmal"><span><b>Einmalig ${euro(onceP)}</b><small>Du zahlst den Gesamtbetrag auf einmal.</small></span></label>
           </div><p class="offer-small" style="margin:0 0 12px">Danach melde ich mich persönlich mit der Rechnung und deinem Zugang.</p>`; })() : ""}
         <div class="offer-row"><button class="btn-ink" type="button" data-a="offerAnswer" data-v="${v}">${v === "coaching" ? "Ja, Coaching annehmen" : "Ja, bitte melden"}</button><button class="btn-line" type="button" data-a="offerPick" data-v="">Abbrechen</button></div></div>`
     : `<button class="${cls}" type="button" data-a="offerPick" data-v="${v}">${label}</button>`;
@@ -447,7 +448,7 @@ function renderOffer() {
     ${d.full_price ? `<section class="offer-opt">
       <div class="offer-opt-head"><div>${d.full_label ? `<span class="offer-tag">${esc(d.full_label)}</span>` : ""}<h2>Das komplette Coaching</h2></div>
       <div class="offer-price">${d.full_was ? `<s>${euro(d.full_was)}</s>` : ""}<b>${euro(d.full_price)}</b><small>${monthly}</small></div></div>
-      ${pk.length ? `<ul>${pk.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join("")}</ul>` : ""}
+      ${pk.length ? `<ul>${pk.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(d.months ? String(b).replace(/über \d+ Monate/, "über " + d.months + " Monate") : b)}</span></li>`).join("")}</ul>` : ""}
       ${CONFIG.offerPaymentNote ? `<p class="offer-pay">${esc(CONFIG.offerPaymentNote)}</p>` : ""}
       ${choose("coaching", "Coaching annehmen", "btn-ink")}
       ${d.expired ? "" : `<p class="offer-small">Danach melde ich mich persönlich, schicke dir die Rechnung${CONFIG.offerPaymentNote ? " für die Anzahlung" : ""} und deinen Zugang.</p>`}</section>` : ""}
@@ -1076,6 +1077,8 @@ function offerBox(w) {
       <label class="inline-check" for="of-fo-${w.id}"><input class="check" id="of-fo-${w.id}" name="fullOn" type="checkbox" ${v.full_price ? "checked" : ""} style="margin:0"><b>Komplettes Coaching anbieten</b></label>
       <div class="form-grid"><div class="field"><label class="label" for="of-f-${w.id}">Preis insgesamt, €</label><input id="of-f-${w.id}" name="full" type="number" min="0" step="1" value="${v.full_price || D0.full || 0}"></div>
       <div class="field"><label class="label" for="of-w-${w.id}">Durchgestrichen, € (0 = ohne)</label><input id="of-w-${w.id}" name="was" type="number" min="0" step="1" value="${v.full_was}"></div></div>
+      <div class="form-grid"><div class="field"><label class="label" for="of-o-${w.id}">Preis bei Einmalzahlung, € (0 = gleicher Preis)</label><input id="of-o-${w.id}" name="once" type="number" min="0" step="1" value="${v.once_price || 0}"></div>
+      <div class="field"><label class="label" for="of-m-${w.id}">Raten (Monate, 0 = ${CONFIG.offerMonths || 4})</label><input id="of-m-${w.id}" name="months" type="number" min="0" max="12" step="1" value="${v.months || 0}"></div></div>
       <div class="field"><label class="label" for="of-l-${w.id}">Hinweis über dem Coaching</label><input id="of-l-${w.id}" name="label" type="text" maxlength="60" value="${esc(v.full_label)}"></div>
       <label class="inline-check" for="of-so-${w.id}"><input class="check" id="of-so-${w.id}" name="singleOn" type="checkbox" ${v.single_price ? "checked" : ""} style="margin:0"><b>Einzelstunden anbieten</b></label>
       <div class="field"><label class="label" for="of-s-${w.id}">Preis pro Stunde, €</label><input id="of-s-${w.id}" name="single" type="number" min="0" step="1" value="${v.single_price || D0.single || 0}"></div>
@@ -1724,7 +1727,7 @@ const F = {
     const num = n => Math.max(0, Math.round(+String(f[n].value).replace(",", ".") || 0));
     const fullOn = f.fullOn ? f.fullOn.checked : true, singleOn = f.singleOn ? f.singleOn.checked : true;
     const row = { name: f.name.value.trim(), note: f.note.value.trim(), plan: parsePlan(f.plan.value),
-      full_price: fullOn ? num("full") : 0, full_was: fullOn ? num("was") : 0, full_label: f.label.value.trim(), single_price: singleOn ? num("single") : 0,
+      full_price: fullOn ? num("full") : 0, full_was: fullOn ? num("was") : 0, full_label: f.label.value.trim(), once_price: fullOn ? num("once") : 0, months: fullOn ? Math.min(12, num("months")) : 0, single_price: singleOn ? num("single") : 0,
       valid_until: f.until.value || null, updated_at: new Date().toISOString() };
     if (!row.full_price && !row.single_price) return toast("Bitte mindestens eine Option mit Preis anbieten.", true);
     const r = oid ? await run(sb.from("offers").update(row).eq("id", oid), "Angebot gespeichert.")
