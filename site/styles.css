@@ -1,6 +1,6 @@
 /* Playback Masterclass
    Ruhig und aufgeräumt, mit eigener Note: Archivo als Schrift,
-   viel Weißraum, Signal-Orange als einziger Akzent, Setlist als Blickfang. */
+   viel Weißraum, Blau als einziger Akzent (wie saschpak.de, seit 3.12.2026), Schrift Inter. */
 
 @font-face{font-family:"Archivo";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2-variations"),url(fonts/archivo-latin-wdth-normal.woff2) format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
@@ -10,12 +10,12 @@
   --bg:#ffffff; --bg-2:#f5f5f7; --panel:#ffffff; --panel-2:#f5f5f7; --panel-3:#e8e8ed;
   --line:#d2d2d7; --line-2:#c7c7cc;
   --fg:#1d1d1f; --muted:#6e6e73; --faint:#a1a1a6;
-  --accent:#d9480f; --accent-hi:#f05a1a; --accent-soft:rgba(240,90,26,.1);
-  --btn:#e8530f; --btn-fg:#ffffff; --btn-hover:#c9450a;
+  --accent:#1f63ff; --accent-hi:#1f63ff; --accent-soft:rgba(31,99,255,.1);
+  --btn:#1f63ff; --btn-fg:#ffffff; --btn-hover:#1852d6;
   --ink:#1d1d1f;
   --ok:#1f8a3b; --warn:#b25000; --danger:#d70015;
   --track:#e8e8ed; --screen:#1d1d1f;
-  --font-ui:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --font-ui:"Inter","Helvetica Neue",Arial,sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   --r:8px; --r-lg:12px;
 }
@@ -25,8 +25,8 @@
     --bg:#000000; --bg-2:#161617; --panel:#1c1c1e; --panel-2:#2c2c2e; --panel-3:#3a3a3c;
     --line:#38383a; --line-2:#48484a;
     --fg:#f5f5f7; --muted:#a1a1a6; --faint:#6e6e73;
-    --accent:#ff7a3d; --accent-hi:#ff935f; --accent-soft:rgba(255,106,38,.16);
-    --btn:#f0601c; --btn-fg:#ffffff; --btn-hover:#ff7a3d;
+    --accent:#4d88ff; --accent-hi:#6a9cff; --accent-soft:rgba(47,116,255,.18);
+    --btn:#2f74ff; --btn-fg:#ffffff; --btn-hover:#4d88ff;
     --ink:#f5f5f7;
     --ok:#30d158; --warn:#ff9f0a; --danger:#ff453a;
     --track:#3a3a3c; --screen:#000;
