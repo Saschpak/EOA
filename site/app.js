@@ -127,20 +127,23 @@ async function refreshMe() {
   // Wird die Sitzung gerade erneuert (z. B. nach dem Aufwachen des Handys), schickt supabase-js
   // die Anfrage kurz ohne Anmeldung. Dann kommt "kein Profil" zurück, obwohl es eins gibt.
   // Deshalb: Sitzung prüfen und ein paar Mal neu versuchen, bevor wir "Kein Zugang" zeigen.
-  for (let i = 0; i < 4; i++) {
-    const { data: sd } = await sb.auth.getSession();
-    const uid = sd && sd.session ? sd.session.user.id : S.session && S.session.user.id;
-    if (!uid) { S.me = null; return; }
-    const { data, error } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
-    if (error) throw error;
-    if (data) {
-      S.me = data;
-      if (data.role === "coach") { try { localStorage.setItem("pc-notrack", "1"); } catch (e) { /* egal */ } }
-      return;
+  S.meLoading = true;
+  try {
+    for (let i = 0; i < 6; i++) {
+      const { data: sd } = await sb.auth.getSession();
+      const uid = sd && sd.session ? sd.session.user.id : S.session && S.session.user.id;
+      if (!uid) { S.me = null; return; }
+      const { data, error } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
+      if (error) throw error;
+      if (data) {
+        S.me = data;
+        if (data.role === "coach") { try { localStorage.setItem("pc-notrack", "1"); } catch (e) { /* egal */ } }
+        return;
+      }
+      await new Promise(r => setTimeout(r, 250 * (i + 1)));
     }
-    await new Promise(r => setTimeout(r, 500 * (i + 1)));
-  }
-  S.me = null;
+    S.me = null;
+  } finally { S.meLoading = false; }
 }
 async function reload() {
   try { await refreshMe(); if (S.me) await load(); render(); }
@@ -670,6 +673,7 @@ function render() {
   if (S.ui.offer) { renderOffer(); return tieLastWords($("#app")); }
   if (S.ui.recovery) return renderAuth();
   if (!S.session) { if (S.ui.unsub) return renderUnsub(); if (S.showAuth) return renderAuth(); renderLanding(); return tieLastWords($("#app")); }
+  if (!S.me && S.meLoading) { $("#bar").hidden = true; $("#app").innerHTML = `<div class="loading">Lädt …</div>`; return; }
   if (!S.me) {
     $("#bar").hidden = true;
     $("#app").innerHTML = `<div class="login-screen"><div class="login card"><h2>Kein Zugang</h2><p class="muted">Zu diesem Konto wurde kein Profil gefunden. Lade die Seite einmal neu. Bleibt die Meldung, wende dich bitte an deinen Coach.</p><div class="actions"><button class="btn primary" type="button" data-a="reloadPage">Neu laden</button><button class="btn" type="button" data-a="logout">Abmelden</button></div></div></div>`;
@@ -2094,6 +2098,7 @@ sb.auth.onAuthStateChange((event, session) => {
   S.session = session;
   if (!session) { S.me = null; S.D = null; S.authView = "login"; if (had) { S.showAuth = false; history.replaceState(null, "", location.pathname); route(); } return; }
   if (had !== now) {
+    S.meLoading = true;
     setTimeout(async () => {
       S.D = null; render();
       await reload();
